@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculadora de Interés Simple</title>
+    <!-- Tailwind CSS para el diseño -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc; /* slate-50 */
+        }
+        /* Ocultar flechas en los inputs numéricos para un diseño más limpio */
+        input[type="number"]::-webkit-inner-spin-button,
+        input[type="number"]::-webkit-outer-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+        input[type="number"] {
+            -moz-appearance: textfield;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-4">
+
+    <div class="bg-white max-w-md w-full rounded-2xl shadow-xl p-8 border border-gray-100">
+        
+        <!-- Encabezado -->
+        <div class="text-center mb-8">
+            <h1 class="text-2xl font-bold text-slate-800">Interés Simple</h1>
+            <p class="text-sm text-slate-500 mt-2">Calcula tus ganancias o costos fácilmente</p>
+        </div>
+
+        <!-- Formulario -->
+        <div class="space-y-5">
+            
+            <!-- Capital Inicial -->
+            <div>
+                <label for="principal" class="block text-sm font-medium text-slate-700 mb-1">Capital Inicial (P)</label>
+                <div class="relative">
+                    <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                        <span class="text-slate-400 font-medium">$</span>
+                    </div>
+                    <input type="number" id="principal" min="0" step="any" placeholder="Ej. 1000" 
+                           class="w-full pl-8 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-lg focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all duration-200">
+                </div>
+            </div>
+
+            <!-- Tasa de Interés -->
+            <div>
+                <label for="rate" class="block text-sm font-medium text-slate-700 mb-1">Tasa de Interés Anual (r)</label>
+                <div class="relative">
+                    <input type="number" id="rate" min="0" step="any" placeholder="Ej. 5" 
+                           class="w-full pl-4 pr-8 py-2.5 bg-slate-50 border border-slate-200 rounded-lg focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all duration-200">
+                    <div class="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none">
+                        <span class="text-slate-400 font-medium">%</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tiempo -->
+            <div>
+                <label for="time" class="block text-sm font-medium text-slate-700 mb-1">Tiempo en años (t)</label>
+                <input type="number" id="time" min="0" step="any" placeholder="Ej. 2.5" 
+                       class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-lg focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all duration-200">
+            </div>
+
+            <!-- Mensaje de Error (Oculto por defecto) -->
+            <div id="error-message" class="hidden bg-red-50 text-red-600 text-sm p-3 rounded-lg flex items-center gap-2">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                    <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clip-rule="evenodd" />
+                </svg>
+                <span>Por favor, completa todos los campos con valores válidos.</span>
+            </div>
+
+            <!-- Botón Calcular -->
+            <button onclick="calculateInterest()" 
+                    class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-3 rounded-lg shadow-md hover:shadow-lg transition-all duration-300 transform active:scale-95">
+                Calcular
+            </button>
+
+        </div>
+
+        <!-- Sección de Resultados (Oculta por defecto) -->
+        <div id="results" class="hidden mt-8 pt-6 border-t border-slate-100">
+            <h2 class="text-lg font-semibold text-slate-800 mb-4 text-center">Resultados</h2>
+            
+            <div class="grid grid-cols-1 gap-4">
+                <!-- Tarjeta de Interés -->
+                <div class="bg-indigo-50 p-4 rounded-xl border border-indigo-100 flex justify-between items-center">
+                    <span class="text-sm font-medium text-indigo-800">Interés Generado (I)</span>
+                    <span id="result-interest" class="text-xl font-bold text-indigo-700">$0.00</span>
+                </div>
+
+                <!-- Tarjeta de Monto Total -->
+                <div class="bg-slate-800 p-4 rounded-xl border border-slate-700 flex justify-between items-center shadow-md">
+                    <span class="text-sm font-medium text-slate-300">Monto Total</span>
+                    <span id="result-total" class="text-xl font-bold text-white">$0.00</span>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Lógica de JavaScript -->
+    <script>
+        function calculateInterest() {
+            // Obtener los valores de los inputs
+            const principal = parseFloat(document.getElementById('principal').value);
+            const rate = parseFloat(document.getElementById('rate').value);
+            const time = parseFloat(document.getElementById('time').value);
+            
+            // Referencias a elementos del DOM
+            const errorMessage = document.getElementById('error-message');
+            const resultsSection = document.getElementById('results');
+            const resultInterest = document.getElementById('result-interest');
+            const resultTotal = document.getElementById('result-total');
+
+            // Validación de los datos
+            if (isNaN(principal) || isNaN(rate) || isNaN(time) || principal < 0 || rate < 0 || time < 0) {
+                // Mostrar error y ocultar resultados si los datos son inválidos
+                errorMessage.classList.remove('hidden');
+                resultsSection.classList.add('hidden');
+                return;
+            }
+
+            // Ocultar error si los datos son correctos
+            errorMessage.classList.add('hidden');
+
+            // Aplicar la fórmula del Interés Simple: I = P * (r/100) * t
+            const interest = principal * (rate / 100) * time;
+            
+            // Calcular el Monto Total (Capital + Interés)
+            const total = principal + interest;
+
+            // Formateador de números (moneda local genérica, separadores de miles y 2 decimales)
+            const formatter = new Intl.NumberFormat('es-ES', {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2
+            });
+
+            // Actualizar la interfaz de usuario con los resultados
+            resultInterest.textContent = '$' + formatter.format(interest);
+            resultTotal.textContent = '$' + formatter.format(total);
+
+            // Mostrar la sección de resultados (removiendo la clase 'hidden')
+            resultsSection.classList.remove('hidden');
+            
+            // Pequeña animación para la aparición de resultados
+            resultsSection.animate([
+                { opacity: 0, transform: 'translateY(10px)' },
+                { opacity: 1, transform: 'translateY(0)' }
+            ], {
+                duration: 400,
+                easing: 'ease-out'
+            });
+        }
+    </script>
+</body>
+</html>
